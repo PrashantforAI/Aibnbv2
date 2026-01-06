@@ -1,0 +1,9 @@
+{
+  "name": "Ai BNB",
+  "description": "A premium AI-powered accommodation and travel management platform featuring secure Firebase authentication, Firestore profile management, and a built-in Gemini concierge.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ]
+}

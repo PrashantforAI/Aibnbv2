@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ai BNB | Premium AI Accommodations</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              background: '#121212',
+              surface: '#1E1E1E',
+              'text-primary': '#E0E0E0',
+              'text-secondary': '#B0B0B0',
+              accent: '#4FC3F7',
+              interactive: '#26C6DA',
+              magic: '#7C4DFF',
+              success: '#66BB6A',
+              warning: '#FFA726',
+              error: '#EF5350',
+            },
+            fontFamily: {
+              sans: ['Inter', 'system-ui', 'sans-serif'],
+              mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+            },
+            animation: {
+              'shimmer': 'shimmer 2s infinite linear',
+            },
+            keyframes: {
+              shimmer: {
+                '0%': { backgroundPosition: '-200% 0' },
+                '100%': { backgroundPosition: '200% 0' },
+              },
+            },
+          },
+        },
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+        background-color: #121212;
+        color: #E0E0E0;
+        margin: 0;
+        -webkit-font-smoothing: antialiased;
+      }
+      .glass-effect {
+        background: rgba(30, 30, 30, 0.6);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, #26C6DA 0%, #4FC3F7 100%);
+        color: #121212;
+        font-weight: 600;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 20px rgba(79, 195, 247, 0.3);
+        opacity: 0.9;
+      }
+      .btn-magic {
+        background: linear-gradient(135deg, #7C4DFF 0%, #6366f1 100%);
+        color: white;
+        transition: all 0.3s ease;
+      }
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      ::selection {
+        background: rgba(79, 195, 247, 0.2);
+        color: #4FC3F7;
+      }
+      /* Shimmer base style */
+      .shimmer-bg {
+        background: linear-gradient(90deg, 
+          rgba(255,255,255,0.03) 25%, 
+          rgba(255,255,255,0.08) 50%, 
+          rgba(255,255,255,0.03) 75%
+        );
+        background-size: 200% 100%;
+        animation: shimmer 2s infinite linear;
+      }
+      /* Rich Text Content Styles */
+      .rich-text-preview b, .rich-text-preview strong {
+        color: #FFFFFF;
+        font-weight: 800;
+      }
+      .rich-text-preview i, .rich-text-preview em {
+        color: #4FC3F7;
+        font-style: italic;
+      }
+      .rich-text-preview ul {
+        list-style-type: disc;
+        padding-left: 1.5rem;
+        margin: 1rem 0;
+      }
+      .rich-text-preview li {
+        margin-bottom: 0.5rem;
+      }
+      @keyframes shimmer {
+        0% { background-position: -200% 0; }
+        100% { background-position: 200% 0; }
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@^19.2.3",
+    "react-dom": "https://esm.sh/react-dom@^19.2.3",
+    "react-dom/client": "https://esm.sh/react-dom@^19.2.3/client",
+    "react/jsx-runtime": "https://esm.sh/react@^19.2.3/jsx-runtime",
+    "@google/genai": "https://esm.sh/@google/genai@^1.34.0",
+    "lucide-react": "https://esm.sh/lucide-react@^0.475.0",
+    "firebase/app": "https://esm.sh/firebase@11.0.1/app",
+    "firebase/auth": "https://esm.sh/firebase@11.0.1/auth",
+    "firebase/firestore": "https://esm.sh/firebase@11.0.1/firestore",
+    "firebase/storage": "https://esm.sh/firebase@11.0.1/storage",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "firebase/": "https://esm.sh/firebase@^12.7.0/"
+  }
+}
+</script>
+</head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

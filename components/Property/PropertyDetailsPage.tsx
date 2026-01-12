@@ -1,8 +1,8 @@
-
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import firebase from 'firebase/compat/app';
 import { getProperty, Property, getPropertyAvailability, AvailabilitySlot, ServiceDetail, checkPropertyAvailabilityRange } from '../../services/propertyService';
 import { getUserProfile, UserProfile } from '../../services/userService';
+import { chatService } from '../../services/chatService'; 
 import { 
   ChevronLeft, 
   Share, 
@@ -60,10 +60,10 @@ import {
 type User = firebase.User;
 
 interface PropertyDetailsPageProps {
-  user: User;
+  user: firebase.User;
   propertyId: string;
   onBack: () => void;
-  onNavigateInbox: () => void;
+  onNavigateInbox: (conversationId?: string) => void;
   onViewHostProfile?: (uid: string) => void;
 }
 
@@ -80,7 +80,7 @@ const getLocalDateString = (date: Date) => {
 const GalleryImage = ({ src, alt, className = "" }: { src: string; alt: string; className?: string }) => {
   const [isLoaded, setIsLoaded] = useState(false);
   const [error, setError] = useState(false);
-  
+   
   if (error) {
     return (
       <div className={`w-full h-full bg-white/5 flex flex-col items-center justify-center text-text-secondary/20 border border-white/5 ${className}`}>
@@ -268,7 +268,7 @@ const AmenityIcon: React.FC<{ name: string; size?: number; className?: string }>
   if (lowerName.includes('patio') || lowerName.includes('balcony') || lowerName.includes('terrace')) return <Layout size={size} className={className} />;
   if (lowerName.includes('pool')) return <Waves size={size} className={className} />;
   if (lowerName.includes('game') || lowerName.includes('tennis') || lowerName.includes('pool table') || lowerName.includes('foosball')) return <Gamepad2 size={size} className={className} />;
-  
+   
   return <CheckCircle2 size={size} className={className} />;
 };
 
@@ -281,7 +281,7 @@ const BookingCalendarModal: React.FC<{
   onSelectRange: (start: Date | null, end: Date | null) => void;
 }> = ({ isOpen, onClose, availabilityData, startDate, endDate, onSelectRange }) => {
   const [viewDate, setViewDate] = useState(new Date(2026, 0, 1));
-  
+   
   if (!isOpen) return null;
 
   const handleDayClick = (day: Date) => {
@@ -303,7 +303,7 @@ const BookingCalendarModal: React.FC<{
       // The Morning of the Checkout date (day) CAN be a blocked date because the guest leaves that morning.
       let current = new Date(startDate);
       let isValidRange = true;
-      
+       
       while (getLocalDateString(current) < getLocalDateString(day)) {
         const key = getLocalDateString(current);
         const internalSlot = availabilityData[key];
@@ -432,6 +432,8 @@ const BookingCalendarModal: React.FC<{
 };
 
 const PropertyDetailsPage: React.FC<PropertyDetailsPageProps> = ({ user, propertyId, onBack, onNavigateInbox, onViewHostProfile }) => {
+  // ... existing state ...
+  const [creatingChat, setCreatingChat] = useState(false); // Add Loading State
   const [property, setProperty] = useState<Property | null>(null);
   const [hostProfile, setHostProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -439,11 +441,11 @@ const PropertyDetailsPage: React.FC<PropertyDetailsPageProps> = ({ user, propert
   const [isPhotosModalOpen, setIsPhotosModalOpen] = useState(false);
   const [isDescriptionModalOpen, setIsDescriptionModalOpen] = useState(false);
   const [availabilityData, setAvailabilityData] = useState<Record<string, AvailabilitySlot>>({});
-  
+   
   // Booking Widget States
   const [startDate, setStartDate] = useState<Date | null>(new Date(2026, 0, 20));
   const [endDate, setEndDate] = useState<Date | null>(new Date(2026, 0, 22));
-  
+   
   // Advanced Guest State - Matching Explore Page
   const [guestConfig, setGuestConfig] = useState({
     adults: 2,
@@ -517,6 +519,37 @@ const PropertyDetailsPage: React.FC<PropertyDetailsPageProps> = ({ user, propert
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  // NEW FUNCTION: Handles the logic (Moved INSIDE component)
+  const handleMessageHost = async () => {
+    if (!property || creatingChat) return;
+    setCreatingChat(true);
+    
+    try {
+      // 1. Create or Find the thread
+      const conversationId = await chatService.startConversation(
+        user.uid,
+        property.host.uid,
+        {
+          id: property.id,
+          title: property.title,
+          image: property.images[0] || ''
+        },
+        { 
+          start: startDate || new Date(), 
+          end: endDate || new Date() 
+        }
+      );
+      
+      // 2. Navigate to Inbox with this specific ID
+      onNavigateInbox(conversationId);
+    } catch (error) {
+      console.error("Failed to start chat", error);
+      alert("Could not start chat. Please try again.");
+    } finally {
+      setCreatingChat(false);
+    }
+  };
 
   const pricing = useMemo(() => {
     if (!property || !startDate || !endDate) return null;
@@ -657,7 +690,7 @@ const PropertyDetailsPage: React.FC<PropertyDetailsPageProps> = ({ user, propert
   const optionalServiceList = baseChargeableServices
     .filter(([_, s]) => s.available && s.isChargeable)
     .map(([key, s]) => ({ key, label: key.replace(/([A-Z])/g, ' $1').trim(), amount: s.chargeAmount }));
-  
+   
   if (property.price.cleaningFee > 0) {
     optionalServiceList.push({ key: 'cleaning', label: 'Cleaning fee', amount: property.price.cleaningFee });
   }
@@ -927,7 +960,13 @@ const PropertyDetailsPage: React.FC<PropertyDetailsPageProps> = ({ user, propert
                 </div>
                 {hostProfile?.bio && <div className="bg-white/5 p-6 rounded-2xl border border-white/5 mb-10 shadow-inner"><p className="text-text-primary leading-relaxed font-medium italic text-base">"{hostProfile.bio}"</p></div>}
                 <div className="flex flex-col sm:flex-row gap-4">
-                  <button onClick={onNavigateInbox} className="flex-1 px-8 py-5 bg-white/5 border border-white/10 rounded-2xl text-sm font-black uppercase tracking-widest hover:bg-white/10 hover:text-accent transition-all flex items-center justify-center gap-3">Message Host</button>
+                  <button 
+                    onClick={handleMessageHost} 
+                    disabled={creatingChat}
+                    className="flex-1 px-8 py-5 bg-white/5 border border-white/10 rounded-2xl text-sm font-black uppercase tracking-widest hover:bg-white/10 hover:text-accent transition-all flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {creatingChat ? <Loader2 className="animate-spin" size={18} /> : "Message Host"}
+                  </button>
                   <button onClick={() => onViewHostProfile?.(property.host.uid)} className="flex-1 px-8 py-5 bg-accent/10 border border-accent/20 text-accent rounded-2xl text-sm font-black uppercase tracking-widest hover:bg-accent hover:text-background transition-all flex items-center justify-center gap-3">View Host Profile <ExternalLink size={18} /></button>
                 </div>
              </div>

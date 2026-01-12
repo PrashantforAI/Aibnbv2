@@ -22,6 +22,7 @@ const App: React.FC = () => {
   const [currentPage, setCurrentPage] = useState<Page>('explore');
   const [selectedPropertyId, setSelectedPropertyId] = useState<string | null>(null);
   const [selectedUid, setSelectedUid] = useState<string | null>(null);
+  const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
 
   useEffect(() => {
     const unsubscribe = auth.onAuthStateChanged(async (currentUser) => {
@@ -61,14 +62,11 @@ const App: React.FC = () => {
   };
 
   const navigateTo = (page: Page, params?: any) => {
-    if (params?.propertyId) {
-      setSelectedPropertyId(params.propertyId);
-    }
-    if (params?.uid) {
-      setSelectedUid(params.uid);
-    } else if (page === 'profile') {
-      setSelectedUid(user?.uid || null);
-    }
+    if (params?.propertyId) setSelectedPropertyId(params.propertyId);
+    if (params?.uid) setSelectedUid(params.uid);
+    // Capture the conversation ID if passed
+    if (params?.conversationId) setSelectedConversationId(params.conversationId);
+    
     setCurrentPage(page);
     window.scrollTo(0, 0);
   };
@@ -115,6 +113,7 @@ const App: React.FC = () => {
                     user={user} 
                     onBack={() => navigateTo('explore')}
                     onNavigateProfile={() => navigateTo('profile', { uid: user.uid })}
+                    initialConversationId={selectedConversationId} // <--- PASS IT HERE
                   />
                 </div>
               )}
@@ -123,7 +122,8 @@ const App: React.FC = () => {
                   user={user}
                   propertyId={selectedPropertyId}
                   onBack={() => navigateTo('explore')}
-                  onNavigateInbox={() => navigateTo('inbox')}
+                  // Allow it to pass a conversationId
+                  onNavigateInbox={(convId) => navigateTo('inbox', { conversationId: convId })} 
                   onViewHostProfile={(uid) => navigateTo('profile', { uid })}
                 />
               )}

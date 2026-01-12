@@ -20,5 +20,6 @@ const app = firebase.initializeApp(firebaseConfig);
 export const auth = firebase.auth();
 export const db = firebase.firestore();
 export const storage = firebase.storage();
+export const googleProvider = new firebase.auth.GoogleAuthProvider();
 
 export default app;
